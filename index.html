@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cutlings · A tiny film puzzle</title>
+<meta name=theme-color content="#211c30">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#211c30;color:#fff4db;font:17px/1.35 'Trebuchet MS',Arial,sans-serif;--gold:#ffda69;--ink:#211c30;--mint:#99efd6}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 12%,#795b961f,transparent 70%);z-index:-1}
+main{width:min(94%,930px);margin:auto}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{height:69px;border-bottom:1px solid #554965}footer{margin-top:24px;padding:14px 0;color:#d4c7df;border-top:1px solid #554965}
+small,footer,.mono{font:700 12px/1.3 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.6px}
+button{color:inherit;background:#39334d;border:0;border-radius:12px;padding:11px 16px;font:bold 16px Arial;cursor:pointer;transition:transform .15s,background .15s;touch-action:manipulation}
+button:hover:enabled{background:#534865;transform:translateY(-2px)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}button:active:enabled{transform:translateY(2px)}
+button:disabled{opacity:.42;cursor:default}
+.primary,.primary:hover:enabled{color:var(--ink);background:var(--gold);box-shadow:0 4px #d18447}
+.brand{font:1000 italic 28px Arial;letter-spacing:-1.6px;padding:0;background:none;color:var(--gold)}
+h1,h2,p{margin:0}h1{font:1000 italic clamp(68px,11vw,116px)/1 Arial;letter-spacing:-.08em;color:var(--gold);text-shadow:0 6px #ad575b;margin:14px 0 25px}
+h2{font:bold clamp(28px,5vw,45px)/1.07 Arial;letter-spacing:-1.8px}
+.hero{text-align:center;padding:clamp(20px,5vh,48px) 0 12px}
+.hero p{font-size:clamp(16px,2.4vw,20px);margin:0 auto 25px;max-width:480px}
+.hero nav{justify-content:center;margin-top:34px}.hero button{padding:16px 25px}
+.reel{display:flex;align-items:center;justify-content:center;gap:2%;margin:12px auto;width:95%;transform:rotate(-3deg);background:#100f1b;padding:28px 1.8%;position:relative;border-radius:9px}
+.reel:after,.reel:before{content:'';position:absolute;inset:7px 10px auto;height:10px;background:repeating-linear-gradient(90deg,#4c435d 0 17px,transparent 17px 33px)}.reel:after{top:auto;bottom:7px}
+.reel svg{width:23.3%;border-radius:8px}
+.play{max-width:730px;margin:18px auto}.level{font-weight:bold;font-size:21px;letter-spacing:-.8px}.count{color:var(--mint)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:clamp(8px,1.8vh,14px);margin:12px auto;width:min(100%,var(--bound))}
+.card{padding:0;position:relative;display:grid;place-items:center;aspect-ratio:1.18;background:#f9f2d9;border:4px solid transparent;box-shadow:0 5px #958697;overflow:hidden}
+.card:hover:enabled{background:#fffdf0}.card svg{width:81%;height:100%;position:absolute}
+.card .tag{position:absolute;top:3%;left:3%;color:var(--ink);font:800 clamp(12px,1.8vw,16px) Arial}
+.card.used{background:#433d55;box-shadow:0 4px #100f1c}.used svg{opacity:.42}.used .tag{color:white}
+.card.last{background:#d7ffec;border-color:var(--mint);box-shadow:0 4px #54a899}.last svg{opacity:1}.last .tag{color:#185443}
+.num{position:absolute;bottom:2px;right:2px;border-radius:50%;background:var(--mint);color:var(--ink);font:bold 14px/24px Arial;width:24px;height:24px}
+.line{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px auto 10px}
+.slot{font:bold 17px/32px monospace;text-align:center;background:#423b54;color:#8e829f;border-radius:6px;width:clamp(24px,6vw,38px)}.slot.on{color:var(--ink);background:var(--mint)}
+#note{min-height:44px;display:grid;place-items:center;color:#fff3d4;text-align:center;margin:10px 0;font-size:16px}
+#note.alert{color:#ffb2a1}.bad{animation:miss .22s}.card.hint{outline:4px solid var(--gold);outline-offset:1px}
+@keyframes miss{25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.actions{justify-content:center;flex-wrap:wrap;gap:8px}.actions button{padding:10px 15px}
+.menu{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin:20px auto;max-width:625px}.menu button{padding:14px 0}.done{background:var(--mint);color:var(--ink)}.done:hover:enabled{background:#66d0b3}
+.center{text-align:center;margin:32px auto;max-width:640px}.center p{margin:18px auto 22px;max-width:490px}
+.help{display:flex;align-items:center;justify-content:center;gap:12px;margin:20px auto}.help svg{width:min(37%,165px);background:#fff4db;border-radius:12px}
+#screen{width:min(72vw,39vh,350px);margin:22px auto 15px;background:#fff2cf;border-radius:22px;padding:12px;box-shadow:0 7px #968596}
+#screen svg{display:block;width:100%}.stars{color:var(--gold);font-size:22px;letter-spacing:3px;margin:8px}
+.hide{display:none}b{color:var(--mint)}
+@media(max-width:600px){header{height:55px}header button,button{padding:9px;font-size:14px}.brand{font-size:23px}.hero nav{gap:10px}.hero button{padding:14px 16px}.reel{width:100%;padding-block:21px}.reel:before,.reel:after{height:7px}.grid{gap:9px}.card{aspect-ratio:1;border-width:2px;border-radius:9px}.num{width:18px;height:18px;font-size:12px;line-height:18px}.tag{font-size:11px!important}.level{font-size:18px}#note{font-size:15px}.actions button{font-size:14px;padding:11px 12px}.menu{grid-template-columns:repeat(6,1fr)}.play{margin-top:12px}.line{gap:4px}small,footer{font-size:10px;letter-spacing:1px}.center{margin:20px auto}.row{gap:3px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body><main><header><button class="brand" onclick="home()">Cutlings</button><nav><button onclick="menu()">Scenes</button><button onclick="help()">How to play</button></nav></header>
+<div id="stage"></div><footer><span>Cutlings &nbsp; / &nbsp; Studio 01</span><span id="score"></span></footer></main>
+<script>
+const boards=[["012","415","412","312"],["530","541","540","571"],["726","720","420","723"],["876","860","863","873"],["012","148","048","045","015"],["538","207","204","537","237"],["734","631","634","642","641"],["864","837","836","736","867"],["874","865","574","864","564"],["018","308","325","315","318","305"],["682","752","452","782","481","482"],["074","084","081","341","371","071"],["264","165","235","265","245","164"],["531","504","834","534","501","835"],["681","671","341","670","680","641"],["875","742","872","874","842","871"],["012","312","318","315","418","345","348"],["580","750","780","450","480","681","680"],["182","482","485","185","582","572","872"],["573","273","243","543","170","173","180"],["840","841","870","860","460","560","871"],["054","153","183","254","084","154","184"],["740","653","640","650","630","643","750"],["864","861","871","874","872","572","875"],["013","023","087","054","354","384","084","024"],["386","057","186","156","087","086","157","183"],["186","128","187","286","157","428","287","158"],["625","627","628","613","610","624","623","310"],["470","580","583","563","530","570","573","560"],["512","412","712","542","812","401","842","402"],["603","605","604","703","601","704","602","631"],["621","620","051","320","420","421","351","321"],["851","510","540","521","520","821","820","850"],["012","015","138","137","145","435","135","045","438"],["381","684","674","630","631","681","640","671","670"],["356","073","346","056","053","376","043","347","076"],["870","570","572","562","542","841","561","571","541"],["024","384","053","351","381","350","023","354","054"],["017","148","047","016","037","046","048","036","178"],["784","752","782","680","781","785","751","681","670"],["756","726","416","857","426","716","856","456","826"],["804","801","635","634","734","631","831","731","834"]]
+const $=id=>document.getElementById(id),stage=$('stage'),letter=i=>String.fromCharCode(i+65)
+let statusMap={},scene=0,order=[],mode='home',raf=0,assisted=false
+try{statusMap=JSON.parse(localStorage.getItem('cutlings-1')||'{}')}catch{}
+function save(){try{localStorage.setItem('cutlings-1',JSON.stringify(statusMap))}catch{}}
+function openView(name,html){
+ cancelAnimationFrame(raf);mode=name;stage.innerHTML=html
+ $('score').textContent=Object.keys(statusMap).length+' / '+boards.length+' complete'
+ window.scrollTo(0,0)
+}
+const cast=[
+ '<path d="M-16 7Q-19-16 0-17Q19-16 16 7L13 14H-13Z" fill="#fd6857"/><path d="M-11-12L-16-16L-15-5M9-12L15-17L15-3" fill="#fd6857"/>',
+ '<rect x="-15" y="-15" width="30" height="29" rx="8" fill="#51bee0"/><path d="M-7-13Q-9-24 0-16Q7-24 9-13" fill="#51bee0"/>',
+ '<path d="M-17 7L-7-13Q0-24 7-13L17 7Q20 15 10 15H-10Q-20 15-17 7" fill="#ffc334"/>']
+function actor(n,x,y,m=0,look=0){
+ return '<g transform="translate('+x+' '+y+')"><ellipse cx="0" cy="15" rx="13" ry="3" opacity=".14"/><g transform="translate(0 '+(-5*m)+') scale('+(1-.07*m)+' '+(1+.08*m)+')"><g fill="#28203b"><rect x="-10" y="9" width="6" height="8" rx="3"/><rect x="4" y="9" width="6" height="8" rx="3"/></g>'+cast[n]+[-1,1].map(a=>'<ellipse cx="'+5*a+'" cy="-2" rx="4.4" ry="5.6" fill="white"/><circle cx="'+(a*5+look*1.6)+'" cy="-2" r="2.55" fill="#251e35"/>').join('')+'<path d="M-3 6Q0 9 3 6" fill="none" stroke="#251e35" stroke-width="1.7" stroke-linecap="round"/></g></g>'
+}
+const dots=Array.from({length:9},(_,i)=>'<circle cx="'+(24+i%3*44)+'" cy="'+(24+Math.floor(i/3)*44)+'" r="3.1" fill="#66516c" opacity=".34"/>').join('')
+function picture(p,next=p,t=0){
+ let html='<svg aria-hidden="true" viewBox="0 0 136 136" xmlns="http://www.w3.org/2000/svg">'+dots
+ for(let n=0;n<3;n++){
+ let a=+p[n],b=+next[n],dx=b%3-a%3,dy=Math.floor(b/3)-Math.floor(a/3)
+ html+=actor(n,24+(a%3+dx*t)*44,24+(Math.floor(a/3)+dy*t)*44,a===b?0:Math.sin(Math.PI*t),dx)
+ }
+ return html+'</svg>'
+}
+function portrait(i){return '<svg viewBox="0 0 110 110" style="background:'+['#ffb490','#aadfcf','#edd2ff','#ffdb71'][i]+'"><circle cx="55" cy="54" r="43" fill="#fff" opacity=".25"/><g transform="translate(55 55) rotate('+[-9,8,-9,10][i]+') scale(2.2)">'+actor(i%3,0,0,0,i===3?-1:1)+'</g></svg>'}
+function home(){
+ let n=boards.findIndex((_,i)=>!statusMap[i])
+ openView('home','<section class="hero"><small>42 tiny movies &nbsp; • &nbsp; One missing editor</small><h1>Cutlings</h1><p>The frames got mixed up. Rebuild the scene one little move at a time.</p><div class="reel">'+[0,1,2,3].map(portrait).join('')+'</div><nav><button class="primary" onclick="play('+Math.max(n,0)+')">'+(n<0?'Play again':n===0?'Start cutting':'Resume scene '+(n+1))+' &nbsp; ▶</button><button onclick="help()">Show me</button></nav></section>')
+}
+function menu(){openView('menu','<section class="center"><h2>Scene library</h2><p>Choose any scene. <b>★</b> means you finished without hints.</p><div class="menu">'+boards.map((_,i)=>'<button class="'+(statusMap[i]?'done':'')+'" onclick="play('+i+')">'+(i+1)+(statusMap[i]===2?' ★':statusMap[i]?' ✓':'')+'</button>').join('')+'</div><button onclick="home()">Back to studio</button></section>')}
+function help(){
+ let from=mode==='play'?'showBoard()':'home()'
+ openView('help','<section class="center"><h2>What changed?</h2><div class="help">'+picture('048')+'<b>→</b>'+picture('148')+'</div><p>Only the red character moved. It took <b>one step right</b> into an empty spot. That’s a good cut.</p><p>Start at A. Tap the next frame where just one character moves one spot up, down, left or right. No diagonals. Use every frame once.</p><p>Some cuts lead nowhere. Undo a step or tap an earlier frame to rewind. Hint can show a way out.</p><button class="primary" onclick="'+from+'">Got it</button></section>')
+}
+function match(a,b){
+ let steps=0
+ for(let i=0;i<3;i++)steps+=Math.abs(a[i]%3-b[i]%3)+Math.abs(Math.floor(a[i]/3)-Math.floor(b[i]/3))
+ return steps===1
+}
+function play(i){scene=i;order=[0];assisted=false;showBoard()}
+function showBoard(){
+ const a=boards[scene],n=a.length,cols=n===4?2:3,rows=Math.ceil(n/cols)
+ openView('play','<section class="play"><div class="row"><span class="level">Scene '+String(scene+1).padStart(2,'0')+'</span><small class="count" id="counter"></small></div><div class="line" id="line"></div><div class="grid" style="--cols:'+cols+';--bound:min('+(cols*206)+'px, max(320px,'+(rows===2&&cols===3?89:62)+'vh))">'+a.map((p,i)=>'<button class="card" id="card'+i+'" onclick="pick('+i+')" aria-label="Frame '+letter(i)+'. Red, blue, yellow at grid positions '+[...p].map(k=>+k+1).join(', ')+'"><span class="tag">'+letter(i)+'</span>'+picture(p)+'<span class="num" hidden></span></button>').join('')+'</div><p role="status" id="note"></p><nav class="actions"><button id="undo" onclick="undo()">↶ Undo</button><button onclick="play(scene)">Reset</button><button onclick="hint()">Hint</button></nav></section>')
+ update()
+}
+function can(i){return !order.includes(i)&&match(boards[scene][order.at(-1)],boards[scene][i])}
+function note(s,err=false){$('note').textContent=s;$('note').className=err?'alert':''}
+function update(){
+ let a=boards[scene];$('counter').textContent=order.length+' of '+a.length+' frames'
+ $('line').innerHTML=a.map((_,i)=>'<span class="slot '+(i<order.length?'on':'')+'">'+(i<order.length?letter(order[i]):'·')+'</span>').join('')
+ a.forEach((p,i)=>{
+ let c=$('card'+i),j=order.indexOf(i),num=c.querySelector('.num')
+ c.className='card'+(j>=0?' used':'')+(i===order.at(-1)?' last':'')
+ c.setAttribute('aria-pressed',j>=0);num.hidden=j<0;num.textContent=j+1
+ })
+ $('undo').disabled=order.length===1
+ if(!a.some((p,i)=>can(i)))note('Dead end. Rewind and try another cut.',true)
+ else note('From '+letter(order.at(-1))+', move just one character one spot ↑ ↓ ← →')
+}
+function pick(i){
+ if(mode!=='play'||i>=boards[scene].length)return
+ if(order.includes(i)){order=order.slice(0,order.indexOf(i)+1);update();return}
+ if(!can(i)){
+ let c=$('card'+i);c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad')
+ note('That cut skips a step. Only one character can move one spot.',true);return
+ }
+ order.push(i)
+ if(order.length===boards[scene].length)finish();else update()
+}
+function undo(){if(order.length>1)order.pop();update()}
+function solve(path){
+ let a=boards[scene];if(path.length===a.length)return path
+ for(let i=1;i<a.length;i++)if(!path.includes(i)&&match(a[path.at(-1)],a[i])){
+ let r=solve([...path,i]);if(r)return r
+ }
+}
+function hint(){
+ assisted=true;let sol=solve([0]),j=1
+ while(j<order.length&&sol[j]===order[j])j++
+ order=order.slice(0,j);update();$('card'+sol[j]).classList.add('hint');note('Try '+letter(sol[j])+' after '+letter(sol[j-1])+'.')
+}
+function finish(){
+ statusMap[scene]=Math.max(statusMap[scene]||0,assisted?1:2);save()
+ const next=boards.findIndex((_,i)=>i>scene&&!statusMap[i]),missing=boards.findIndex((_,i)=>!statusMap[i]),all=missing<0
+ openView('won','<div class="center"><small>Scene '+(scene+1)+' &nbsp; / &nbsp; '+order.map(letter).join(' · ')+'</small><h2 style="margin-top:12px">'+(all?'All 42 in the can!':'That’s a wrap!')+'</h2><div id="screen"></div><div class="stars">'+(assisted?'✓ Cut complete':'★ Clean cut')+'</div><nav class="actions"><button onclick="play(scene)">Retry</button><button onclick="replay()">Replay ▶</button><button class="primary" onclick="'+(all?'menu()':'play('+(next<0?missing:next)+')')+'">'+(all?'All scenes':'Next scene →')+'</button></nav></div>')
+ replay()
+}
+function replay(){
+ cancelAnimationFrame(raf);let then=performance.now(),a=boards[scene],still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function frame(now){
+ let pos=Math.max(0,(now-then-280)/530),i=Math.min(order.length-1,Math.floor(pos)),t=still?0:Math.min(1,(pos-i)*1.5)
+ $('screen').innerHTML=picture(a[order[i]],a[order[Math.min(i+1,order.length-1)]],t*t*(3-2*t))
+ if(i<order.length-1)raf=requestAnimationFrame(frame)
+ }
+ frame(then)
+}
+document.addEventListener('keydown',e=>{if(mode!=='play'||e.ctrlKey||e.metaKey||e.altKey)return
+ let k=e.key.toUpperCase();if(/^[A-I]$/.test(k))pick(k.charCodeAt(0)-65)
+ if(k==='BACKSPACE'){e.preventDefault();undo()}if(k==='ESCAPE')menu()})
+home()
+</script></body></html>
